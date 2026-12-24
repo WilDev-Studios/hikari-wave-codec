@@ -1,0 +1,27 @@
+[build-system]
+requires = ["maturin>=1.9,<2"]
+build-backend = "maturin"
+
+[project]
+name = "hikari-wave-codec"
+dynamic = ["version"]
+description = "Converts audio into Opus for hikari-wave"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-THIRD-PARTY"]
+requires-python = ">=3.11"
+authors = [{ name = "WilDev Studios" }]
+keywords = ["audio", "discord", "hikari", "opus", "voice"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Multimedia :: Sound/Audio :: Conversion",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/WilDev-Studios/hikari-wave-codec"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
