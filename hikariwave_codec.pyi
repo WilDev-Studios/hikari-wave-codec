@@ -65,3 +65,53 @@ class Encoder:
         UnsupportedAudioError
             If the audio can't be converted.
         """
+
+
+class VolumeFilter:
+    """Changes the volume of Opus packets, each containing 20 milliseconds of audio."""
+
+    def __init__(self, *, bitrate: int = 96_000, channels: int = 2, volume: float = 1.0) -> None:
+        """
+        Create a filter. Use one for each stream, since every packet depends on the ones before it.
+
+        Parameters
+        ----------
+        bitrate : int
+            The bitrate of the new packets, in bits per second.
+        channels : int
+            `1` for mono or `2` for stereo.
+        volume : float
+            The volume, where `1.0` leaves it as it is.
+
+        Raises
+        ------
+        ValueError
+            If `bitrate` isn't between `6000` and `510000`, `channels` isn't `1` or `2`, or `volume` isn't positive.
+        """
+
+    @property
+    def volume(self) -> float:
+        """The volume. Changing it affects the next packet."""
+
+    @volume.setter
+    def volume(self, volume: float) -> None: ...
+
+    def process(self, packet: bytes) -> bytes:
+        """
+        Change the volume of the next packet. This is quick enough to call from the event loop.
+
+        Parameters
+        ----------
+        packet : bytes
+            The Opus packet.
+
+        Returns
+        -------
+        bytes
+            The new Opus packet.
+
+        Raises
+        ------
+        UnsupportedAudioError
+            If the packet is damaged, or doesn't contain 20 milliseconds of audio.
+        """
