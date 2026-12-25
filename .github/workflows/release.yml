@@ -78,6 +78,39 @@ jobs:
         name: dist-${{ matrix.os }}
         path: dist/
 
+  alpine:
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+        - os: ubuntu-latest
+          target: x86_64
+        - os: ubuntu-24.04-arm
+          target: aarch64
+
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Build
+      uses: PyO3/maturin-action@v1
+      with:
+        command: build
+        target: ${{ matrix.target }}
+        args: --release --locked --out dist
+        manylinux: musllinux_1_2
+        rust-toolchain: stable
+
+    - name: Test the build
+      run: |
+        docker run --rm -v "$PWD:/project" -w /project python:3.11-alpine \
+          sh -c "python -m pip install dist/*.whl pytest && pytest"
+
+    - uses: actions/upload-artifact@v7
+      with:
+        name: dist-alpine-${{ matrix.target }}
+        path: dist/
+
   source:
     needs: test
     runs-on: ubuntu-latest
@@ -97,7 +130,7 @@ jobs:
         path: dist/
 
   publish:
-    needs: [build, source]
+    needs: [build, alpine, source]
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
